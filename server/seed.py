@@ -1,4 +1,4 @@
-from app import app, db, Exercise
+from server.app import app, db, Exercise
 from faker import Faker
 import random
 
