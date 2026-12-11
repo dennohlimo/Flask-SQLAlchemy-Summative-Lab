@@ -1,4 +1,4 @@
-from server.app import app, db, Exercise, WorkoutExercise, Workout
+from app import app, db, Exercise, WorkoutExercise, Workout
 from faker import Faker
 import random
 
@@ -16,10 +16,10 @@ exercise_examples = [
 
 
 with app.app_context():
-    # Clear all existing records
-    db.session.query(Exercise).delete()
-    db.session.query(Workout).delete()
+    # Clears all existing records in the database
     db.session.query(WorkoutExercise).delete()
+    db.session.query(Workout).delete()
+    db.session.query(Exercise).delete()
     db.session.commit()
 
     exercises = []
@@ -37,7 +37,7 @@ with app.app_context():
 
     db.session.commit()
 
-    # Create 10 random workouts
+    # Creates 10 random workouts
     workouts = []
 
     for _ in range(10):
@@ -56,7 +56,7 @@ with app.app_context():
 
     db.session.commit()
 
-    # Add exercises to workouts
+    # Adds exercises to workouts
     for workout in workouts:
 
         selected_exercises = random.sample(exercises, 3)
@@ -77,4 +77,4 @@ with app.app_context():
 
     print("6 exercises successfully added!")
     print("10 workouts successfully added!")
-    print("Workout exercises successfully added!")
+    
