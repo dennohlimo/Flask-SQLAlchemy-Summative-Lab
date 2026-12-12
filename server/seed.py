@@ -13,6 +13,20 @@ exercise_examples = [
     ("Plank", "Core", False),
     ("Dumbbell Row", "Strength", True),
 ]
+workout_notes = [
+    "Felt strong today, increase the weight next time.",
+    "Tired at the start but finished every set.",
+    "Short session before work.",
+    "Focused on good form and slow reps.",
+    "Took longer rests between sets.",
+    "Great energy, beat last week's numbers.",
+    "Legs still sore, kept it light.",
+    "Warmed up well and had no discomfort.",
+    "Hit a new personal best on the last set.",
+    "Slept badly, so I kept the intensity low.",
+    "Quick morning workout, felt refreshed afterwards.",
+    "Struggled with the last few reps, will rest more."
+]
 
 
 with app.app_context():
@@ -48,7 +62,7 @@ with app.app_context():
                 end_date="today"
             ),
             duration_minutes=random.randint(20, 90),
-            notes=fake.sentence()
+            notes=random.choice(workout_notes)
         )
 
         db.session.add(workout)

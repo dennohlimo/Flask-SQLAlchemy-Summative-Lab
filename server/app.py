@@ -4,6 +4,7 @@ from flask_migrate import Migrate
 from models import db, Exercise, Workout, WorkoutExercise
 from schemas import ExerciseSchema, WorkoutSchema, WorkoutExerciseSchema, CreateExerciseSchema, CreateWorkoutExerciseSchema, CreateWorkoutSchema, WorkoutDetailSchema, ExerciseDetailSchema
 from marshmallow import ValidationError
+from sqlalchemy.exc import IntegrityError
 
 app = Flask(__name__)
 
@@ -53,6 +54,9 @@ def create_workout():
         return make_response(jsonify(error.messages), 400)
     except ValueError as error:
         return make_response(jsonify({"message": f"{error}"}), 400)
+    except IntegrityError:
+        db.session.rollback()
+        return make_response(jsonify({"message": "Workout already exists"}), 400)
 
 
 # cascade="all, delete-orphan" in models deletes the associated workoutexercise rows
@@ -99,6 +103,9 @@ def create_exercise():
         return make_response(jsonify(error.messages), 400)
     except ValueError as error:
         return make_response(jsonify({"message": f"{error}"}), 400)
+    except IntegrityError:
+        db.session.rollback()
+        return make_response(jsonify({"message": "Exercise already exists"}), 400)
 
 @app.route("/exercises/<int:id>", methods=["DELETE"])
 def delete_exercise(id):
@@ -140,6 +147,9 @@ def add_exercise_to_workout(workout_id, exercise_id):
         return make_response(jsonify(error.messages), 400)
     except ValueError as error:
         return make_response(jsonify({"message": f"{error}"}), 400)
+    except IntegrityError:
+        db.session.rollback()
+        return make_response(jsonify({"message": "Exercise is already in this workout"}), 400)
 
         
 if __name__ == "__main__":
