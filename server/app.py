@@ -56,7 +56,7 @@ def create_workout():
         return make_response(jsonify({"message": f"{error}"}), 400)
     except IntegrityError:
         db.session.rollback()
-        return make_response(jsonify({"message": "Workout already exists"}), 400)
+        return make_response(jsonify({"message": "Could not save workout"}), 400)
 
 
 # cascade="all, delete-orphan" in models deletes the associated workoutexercise rows
