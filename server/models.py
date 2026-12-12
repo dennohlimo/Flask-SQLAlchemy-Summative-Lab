@@ -16,6 +16,14 @@ class Exercise(db.Model):
     # An exercise can appear in many workouts through WorkoutExercise
     workouts = association_proxy("workout_exercises", "workout")
 
+    @validates("name")
+    def validate_name(self, key, name):
+        if name is None or len(name.strip()) < 2:
+            raise ValueError(f"{key} must be at least 2 characters long")
+        return name.strip()
+
+    
+
 
 class Workout(db.Model):
     __tablename__ = "workouts"
@@ -32,6 +40,18 @@ class Workout(db.Model):
     )
     exercises = association_proxy("workout_exercises", "exercise")
 
+    @validates("duration_minutes")
+    def validate_duration_minutes(self, key, duration_minutes):
+        if duration_minutes is None or duration_minutes <= 0:
+            raise ValueError(f"{key} must be greater than 0")
+        return duration_minutes
+
+
+
+    __table_args__ = (db.CheckConstraint("duration_minutes > 0", name="ck_workout_duration"),)
+
+    
+
 
 class WorkoutExercise(db.Model):
     __tablename__ = "workout_exercises"
@@ -39,12 +59,14 @@ class WorkoutExercise(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workout_id = db.Column(db.Integer, db.ForeignKey("workouts.id", ondelete="CASCADE"), nullable=False)
     exercise_id = db.Column(db.Integer, db.ForeignKey("exercises.id", ondelete="CASCADE"), nullable=False)
-    reps = db.Column(db.Integer, nullable=False)
-    sets = db.Column(db.Integer, nullable=False)
-    duration_seconds = db.Column(db.Integer, nullable=False)
+    reps = db.Column(db.Integer)
+    sets = db.Column(db.Integer)
+    duration_seconds = db.Column(db.Integer)
 
     workout = db.relationship("Workout", back_populates="workout_exercises")
     exercise = db.relationship("Exercise", back_populates="workout_exercises")
+
+    __table_args__ = (db.UniqueConstraint("workout_id", "exercise_id", name="uq_workout_exercise"),)
 
 
 
