@@ -54,7 +54,7 @@ class CreateWorkoutSchema(Schema):
     def create_workout(self, data, **kwargs):
         return Workout(**data)
     
-class CreateWorkoutExercise(Schema):
+class CreateWorkoutExerciseSchema(Schema):
     reps = fields.Integer(allow_none=True, validate=validate.Range(min=1, max=40))
     sets = fields.Integer(allow_none=True, validate=validate.Range(min=1, max=40))
     duration_seconds = fields.Integer(allow_none=True,validate=validate.Range(min=1, max=7200))
